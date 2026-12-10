@@ -81,7 +81,7 @@ Las personas usan el parque para descansar, pero las plantas son un fondo inmóv
 - [**ODS 15: Vida de ecosistemas terrestres**](https://www.un.org/sustainabledevelopment/es/biodiversity/): Queremos que la gente sea más consciente de las plantas y sus propios ciclos, utilizando datos de su entorno para que se pueda dar a comprender el estado de la planta.
 - [**ODS 9: Industria, innovación e infraestructuras**](https://www.un.org/sustainabledevelopment/es/infrastructure/): Creemos que nuestro proyecto puede ayudar a estructurar tecnología que logre beneficiar a largo plazo a las plantas, buscando mejores condiciones climáticas y entornos óptimos.
 
-### Esquema electrónico
+### Esquema
 
 ![esquema electrónico](./imagenes/esquemaUno.png)
 ![esquema electrónico](./imagenes/esquemaDeuce.png)
