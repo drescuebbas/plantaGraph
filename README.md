@@ -21,13 +21,13 @@ Dispositivo que traduce las señales de una planta y las convierte en un dibujo 
 | Javiera Corral | [StarBerryChiscake&nbsp;](https://github.com/StarBerryChiscake) | Investigación |
 | Andrés Cuevas | [drescuebbas](https://github.com/drescuebbas) | Código y Electrónica |
 | Nicole Forne | [Nicolee](https://github.com/NicoIeee) | Prototipo y Electrónica |
-| Faustina Riuz | [81194in](https://github.com/81194in) | Diseño Gráfico |
+| Faustina Ruiz | [81194in](https://github.com/81194in) | Diseño Gráfico |
 
 Entregables
 
-- [Video](https://youtube.com/)  
+- [Video](https://youtu.be/Mhbm7_Ei3hI)  
 - [Ficha tabloide](./entregables/GYBORG.pdf)  
-- [Código](./entregables/potograffStudio5.html)
+- [Código](./entregables/codigo/polargraphStudio.html)
 
 ## Concepto
 
@@ -83,7 +83,8 @@ Las personas usan el parque para descansar, pero las plantas son un fondo inmóv
 
 ### Esquema electrónico
 
-![esquema electrónico](./imagenes/esquema-electronico.png)
+![esquema electrónico](./imagenes/esquemaUno.png)
+![esquema electrónico](./imagenes/esquemaDeuce.png)
 
 ### Bill of materials
 
