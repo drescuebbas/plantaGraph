@@ -289,7 +289,7 @@ Tras hacer pruebas descubrimos que era una mejor opción tomar los datos de los 
 
 ## Resultado
 
-Qué logramos y cómo responde al problema y al concepto.
+Logramos crear un proyecto formando una interacción híbrida entre lo natural y lo mecanizado al convertir los datos analogicos de una planta mediante sensores en un dibujo el cual puede funcionar como una especie de prótesis para la planta, lo que le permite poder expresarse en un lenguaje que entendamos según el estado que la rodea, sus dibujos siguen trazos largos y simula figuras o garabatos abstractos, si las condiciones en las que se encuentra son saludables y su entorno es templado y apto para esta, mientras que si el entorno es drástico y se encuentra bajo necesidades de cuidados extremos sus dibujos pueden ser breves y con trazos exagerados.
 
 |  |  |
 | :---- | :---- |
