@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Polargraph Studio - Control y Arte Generativo Multi-Día</title>
+    <style>
+        :root {
+            --bg-dark: #141416;
+            --bg-panel: #1f1f23;
+            --bg-input: #2c2c32;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: var(--text);
+            display: grid;
+            grid-template-columns: 370px 1fr;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .header {
+            padding: 15px 20px;
+            background: #18181b;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h2 { margin: 0; font-size: 1.05rem; }
+        .tabs {
+            display: flex;
+            background: #18181b;
+            border-bottom: 1px solid #333;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 5px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: rgba(59, 130, 246, 0.08);
+        }
+        .tab-content {
+            padding: 18px;
+            overflow-y: auto;
+            flex-grow: 1;
+            display: none;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .tab-content.active { display: flex; }
+
+        .group-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin: 4px 0 0 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 3px;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .row-profile { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+        label { font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 2px; }
+        input[type="number"], input[type="text"], input[type="file"], select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid #444;
+            color: var(--text);
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+            transition: 0.15s;
+        }
+        button:hover:not(:disabled) { background: var(--accent-hover); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        button.btn-success { background: var(--success); }
+        button.btn-warning { background: var(--warning); color: #000; }
+        button.btn-danger { background: var(--danger); }
+        button.btn-outline { background: var(--bg-input); border: 1px solid #555; }
+        button.btn-outline:hover { background: #3a3a42; }
+
+        .calib-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+        }
+        .calib-step-title { font-weight: bold; color: var(--warning); margin-bottom: 5px; display: block; }
+        .jog-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .jog-grid button { padding: 11px 5px; font-size: 0.8rem; }
+
+        .main-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        canvas {
+            background: #222226;
+            border-radius: 6px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            max-width: 100%;
+            max-height: 88vh;
+        }
+        .status-bar {
+            position: absolute;
+            bottom: 12px;
+            background: rgba(24, 24, 27, 0.92);
+            border: 1px solid #333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            gap: 16px;
+        }
+        .badge {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: var(--danger);
+        }
+        .badge.connected { background: var(--success); }
+        .console-mini {
+            background: #0d0d0f;
+            font-family: monospace;
+            font-size: 0.73rem;
+            color: #10b981;
+            padding: 8px;
+            border-radius: 4px;
+            height: 75px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+        .banner-espera {
+            position: absolute;
+            top: 20px;
+            background: rgba(245, 158, 11, 0.95);
+            color: #000;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="header">
+        <h2>Polargraph Studio</h2>
+        <span id="serialBadge" class="badge">DESCONECTADO</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="cambiarTab('tab-calib', this)">1. Calibrar</button>
+        <button class="tab-btn" onclick="cambiarTab('tab-config', this)">2. Medidas</button>
+        <button class="tab-btn" onclick="cambiarTab('tab-datos', this)">3. Datos y Dibujo</button>
+    </div>
+
+    <!-- PESTAÑA 1: CALIBRACIÓN -->
+    <div id="tab-calib" class="tab-content active">
+        <button id="btnConectar" onclick="conectarSerial()">🔌 Conectar Arduino (USB)</button>
+        
+        <div class="calib-box">
+            <span class="calib-step-title" id="calibTitulo">Paso 1 de 5: Centro Superior</span>
+            <p id="calibDesc" style="margin: 0 0 10px 0; line-height: 1.4;">
+                Usa los botones manuales para llevar la punta del lápiz al <b>centro horizontal superior</b> (mínimo 5 cm bajo la línea de los motores).
+            </p>
+            <div class="row-2">
+                <button class="btn-outline" onclick="pasoCalibracion(-1)">← Anterior</button>
+                <button class="btn-warning" id="btnConfirmarCalib" onclick="confirmarPuntoCalib()">✓ Fijar Punto</button>
+            </div>
+        </div>
+
+        <div class="group-title">Control Manual de Motores (Jog)</div>
+        <div>
+            <label>Distancia por clic: <span id="lblJogStep">10</span> mm</label>
+            <input type="range" id="jogStep" min="1" max="50" value="10" oninput="document.getElementById('lblJogStep').textContent=this.value">
+        </div>
+
+        <div class="jog-grid">
+            <button class="btn-outline" onclick="moverManual(-1, -1)">↖</button>
+            <button class="btn-outline" onclick="moverManual(0, -1)">↑ Arriba</button>
+            <button class="btn-outline" onclick="moverManual(1, -1)">↗</button>
+            
+            <button class="btn-outline" onclick="moverManual(-1, 0)">← Izq</button>
+            <button class="btn-outline" onclick="irCentroHoja()" title="Ir al centro de la hoja">⌖ Centro</button>
+            <button class="btn-outline" onclick="moverManual(1, 0)">Der →</button>
+            
+            <button class="btn-outline" onclick="moverManual(-1, 1)">↙</button>
+            <button class="btn-outline" onclick="moverManual(0, 1)">↓ Abajo</button>
+            <button class="btn-outline" onclick="moverManual(1, 1)">↘</button>
+        </div>
+
+        <div class="group-title">Control Independiente de Cuerdas</div>
+        <div class="row-2">
+            <button class="btn-outline" onclick="moverCuerda('L', -1)">Recoger Izq (-)</button>
+            <button class="btn-outline" onclick="moverCuerda('R', -1)">Recoger Der (-)</button>
+            <button class="btn-outline" onclick="moverCuerda('L', 1)">Soltar Izq (+)</button>
+            <button class="btn-outline" onclick="moverCuerda('R', 1)">Soltar Der (+)</button>
+        </div>
+
+        <div class="console-mini" id="consola">Listo. Conecta el Arduino o prueba la simulación.</div>
+    </div>
+
+    <!-- PESTAÑA 2: MEDIDAS Y PERFILES -->
+    <div id="tab-config" class="tab-content">
+        <div class="group-title">Perfiles Guardados (Bastidor + Hoja)</div>
+        <div class="row-profile">
+            <select id="selectPerfil" onchange="cargarPerfilSeleccionado()"></select>
+            <button class="btn-danger" onclick="eliminarPerfil()" title="Eliminar perfil" style="padding: 6px 10px;">🗑</button>
+        </div>
+        <div class="row-profile">
+            <input type="text" id="nombreNuevoPerfil" placeholder="Nombre (ej. Rollo Papel 50cm)">
+            <button class="btn-success" onclick="guardarPerfil()" style="padding: 6px 12px;">💾 Guardar</button>
+        </div>
+
+        <div class="group-title">Calibración Física de Escala</div>
+        <div>
+            <label>Diámetro Polea / Carrete (mm): <span id="lblPolea">25</span></label>
+            <input type="number" id="diametroPolea" value="25" step="0.5" min="5" max="100" onchange="actualizarGeometria()">
+        </div>
+
+        <div class="group-title">Distancia entre Motores y Alto Bastidor</div>
+        <div class="row-2">
+            <div>
+                <label>Distancia Motores (mm)</label>
+                <input type="number" id="soporteAncho" value="600" onchange="actualizarGeometria()">
+            </div>
+            <div>
+                <label>Alto Útil (mm)</label>
+                <input type="number" id="soporteAlto" value="800" onchange="actualizarGeometria()">
+            </div>
+        </div>
+
+        <div class="group-title">Área de Dibujo en el Rollo de Papel</div>
+        <div class="row-2">
+            <div>
+                <label>Ancho Papel (mm)</label>
+                <input type="number" id="hojaAncho" value="420" onchange="actualizarGeometria()">
+            </div>
+            <div>
+                <label>Alto por Día (mm)</label>
+                <input type="number" id="hojaAlto" value="500" onchange="actualizarGeometria()">
+            </div>
+        </div>
+        <div class="row-2">
+            <div>
+                <label>Posición X Izq (mm)</label>
+                <input type="number" id="hojaX" value="90" onchange="actualizarGeometria()">
+            </div>
+            <div>
+                <label>Posición Y Sup (mm)</label>
+                <input type="number" id="hojaY" value="70" onchange="actualizarGeometria()">
+            </div>
+        </div>
+        <div>
+            <label>Margen Seguridad Papel (mm)</label>
+            <input type="number" id="margenSeguridad" value="15" onchange="actualizarGeometria()">
+        </div>
+        <button class="btn-outline" onclick="centrarHojaAuto()">Centrar Papel Horizontalmente</button>
+    </div>
+
+    <!-- PESTAÑA 3: DATOS Y AUTOMATIZACIÓN MULTI-DÍA -->
+    <div id="tab-datos" class="tab-content">
+        <div class="group-title">1. Archivo de Registro (.txt / .csv)</div>
+        <input type="file" id="csvFile" accept=".csv,.txt,.log">
+        <div id="infoArchivo" style="font-size: 0.78rem; color: var(--success);">Sin archivo cargado.</div>
+
+        <!-- Selector de día detectado en el archivo -->
+        <div class="row-profile">
+            <select id="selectDia" onchange="seleccionarDiaManual()" disabled>
+                <option value="0">Carga un archivo primero...</option>
+            </select>
+            <label style="align-items: center; gap: 4px; margin: 0; color: var(--text); font-size: 0.78rem;">
+                <input type="checkbox" id="chkEscribirFecha" checked onchange="recalcularTrazo()"> Escribir fecha
+            </label>
+        </div>
+
+        <div class="row-2">
+            <div>
+                <label>Salto lecturas: <span id="lblSalto">6</span></label>
+                <input type="range" id="saltoLecturas" min="1" max="30" value="6" oninput="document.getElementById('lblSalto').textContent=this.value; recalcularTrazo()">
+            </div>
+            <div>
+                <label>Simplif. Lineal: <span id="lblLineal">5</span> mm</label>
+                <input type="range" id="simplificacionLineal" min="0" max="25" step="1" value="5" oninput="document.getElementById('lblLineal').textContent=this.value; recalcularTrazo()">
+            </div>
+        </div>
+        <div id="tiempoEstimado" style="font-size: 0.75rem; color: var(--text-muted);">Tiempo est. por día: --</div>
+
+        <div class="group-title">2. Parámetros del Trazo</div>
+        <div>
+            <label>Línea Mín (Seco): <span id="lblPasoMin">4.0</span> mm</label>
+            <input type="range" id="pasoMin" min="1" max="25" step="0.5" value="4.0" oninput="actualizarSliders()">
+        </div>
+        <div>
+            <label>Línea Máx (Húmedo): <span id="lblPasoMax">18.0</span> mm</label>
+            <input type="range" id="pasoMax" min="2" max="45" step="0.5" value="18.0" oninput="actualizarSliders()">
+        </div>
+        <div>
+            <label>Giro por Temperatura: <span id="lblTemp">1.1</span></label>
+            <input type="range" id="giroTemp" min="0" max="3" step="0.1" value="1.1" oninput="actualizarSliders()">
+        </div>
+        <div>
+            <label>Quiebre FC-28 (Bruto): <span id="lblBruto">1.5</span></label>
+            <input type="range" id="ruidoBruto" min="0" max="4" step="0.1" value="1.5" oninput="actualizarSliders()">
+        </div>
+        <div>
+            <label>Atracción al Centro: <span id="lblGrav">0.12</span></label>
+            <input type="range" id="gravedad" min="0.01" max="0.4" step="0.01" value="0.12" oninput="actualizarSliders()">
+        </div>
+
+        <div class="group-title">3. Automatización Multi-Día y Ejecución</div>
+        <div class="row-2">
+            <div>
+                <label>Vel. Motor (mm/s): <span id="lblVelMotor">12</span></label>
+                <input type="range" id="velMotor" min="1" max="25" step="1" value="12" oninput="document.getElementById('lblVelMotor').textContent=this.value; recalcularTrazo()">
+            </div>
+            <div>
+                <label>Espera entre días (seg)</label>
+                <input type="number" id="esperaEntreDias" value="120" min="5" max="3600" title="Tiempo para deslizar el rollo de papel entre un día y el siguiente">
+            </div>
+        </div>
+        <div>
+            <label>Velocidad Simulación: <span id="lblEscalaTiempo">1</span>x (Real)</label>
+            <input type="range" id="escalaTiempo" min="1" max="20" step="1" value="1" oninput="actualizarEtiquetaEscala()">
+        </div>
+
+        <div class="row-2">
+            <button class="btn-outline" id="btnSimular" onclick="toggleSimulacion()" disabled>▶ Simular Día</button>
+            <button class="btn-success" id="btnDibujarReal" onclick="iniciarSerieMultiDia()" disabled>✒ Iniciar Serie Días</button>
+        </div>
+        <button class="btn-danger" id="btnDetener" onclick="detenerTodo()" style="display:none;">⏹ Detener Emergencia</button>
+    </div>
+</div>
+
+<div class="main-stage">
+    <!-- Banner de cuenta regresiva entre días para correr el rollo de papel -->
+    <div id="bannerEspera" class="banner-espera">
+        <span id="txtEspera">⏸ Corre el rollo de papel. Siguiente día en: 120s</span>
+        <button class="btn-outline" style="background:#000; color:#fff; padding: 5px 10px;" onclick="saltarEspera()">Continuar ya ▶</button>
+    </div>
+
+    <canvas id="simCanvas" width="800" height="900"></canvas>
+    <div class="status-bar">
+        <span>Día: <b id="statDia">--</b></span>
+        <span>Posición: <b id="statPos">X: 300, Y: 200</b> mm</span>
+        <span>L1: <b id="statL1">0</b> mm</span>
+        <span>L2: <b id="statL2">0</b> mm</span>
+        <span>Progreso: <b id="statProg">0%</b></span>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = "polargraph_studio_perfiles_v3";
+
+    const perfilesPorDefecto = {
+        "Rollo Papel 42cm (Bastidor 60x80cm)": {
+            soporteW: 600, soporteH: 800, margen: 15,
+            hojaW: 420, hojaH: 500, hojaX: 90, hojaY: 70,
+            polea: 25
+        },
+        "Hoja A4 (Bastidor 60x80cm)": {
+            soporteW: 600, soporteH: 800, margen: 12,
+            hojaW: 210, hojaH: 297, hojaX: 195, hojaY: 120,
+            polea: 25
+        }
+    };
+
+    let perfilesGuardados = {};
+    const config = { ...perfilesPorDefecto["Rollo Papel 42cm (Bastidor 60x80cm)"] };
+
+    let gondola = { x: 300, y: 200 };
+    let calibrado = false;
+    let pasoCalibActual = 0;
+
+    // Estructura agrupada por días: [{ fecha: "2026-12-08", lecturas: [...] }, ...]
+    let diasAgrupados = [];
+    let indiceDiaActual = 0;
+
+    let puntosTrazo = [];
+    let indiceEjecucion = 0;
+    let progresoSegmento = 0;
+    let ultimoTiempoFrame = null;
+    let simulando = false;
+    let dibujandoReal = false;
+    let saltandoPausa = false;
+    let animFrameId = null;
+
+    let port = null;
+    let writer = null;
+    let reader = null;
+    let esperandoOK = false;
+    let motorOcupado = false;
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ==========================================
+    // GESTIÓN DE PERFILES
+    // ==========================================
+    function inicializarPerfiles() {
+        const guardado = localStorage.getItem(STORAGE_KEY);
+        if (guardado) {
+            try {
+                perfilesGuardados = JSON.parse(guardado);
+            } catch (e) {
+                perfilesGuardados = { ...perfilesPorDefecto };
+            }
+        } else {
+            perfilesGuardados = { ...perfilesPorDefecto };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(perfilesGuardados));
+        }
+        actualizarSelectPerfiles();
+    }
+
+    function actualizarSelectPerfiles(seleccionarNombre = null) {
+        const select = document.getElementById('selectPerfil');
+        select.innerHTML = "";
+        Object.keys(perfilesGuardados).forEach(nombre => {
+            const opt = document.createElement('option');
+            opt.value = nombre;
+            opt.textContent = nombre;
+            select.appendChild(opt);
+        });
+        if (seleccionarNombre && perfilesGuardados[seleccionarNombre]) {
+            select.value = seleccionarNombre;
+        }
+    }
+
+    function cargarPerfilSeleccionado() {
+        const nombre = document.getElementById('selectPerfil').value;
+        const p = perfilesGuardados[nombre];
+        if (!p) return;
+
+        document.getElementById('soporteAncho').value = p.soporteW;
+        document.getElementById('soporteAlto').value = p.soporteH;
+        document.getElementById('margenSeguridad').value = p.margen;
+        document.getElementById('hojaAncho').value = p.hojaW;
+        document.getElementById('hojaAlto').value = p.hojaH;
+        document.getElementById('hojaX').value = p.hojaX;
+        document.getElementById('hojaY').value = p.hojaY;
+        document.getElementById('diametroPolea').value = p.polea || 25;
+
+        actualizarGeometria();
+        log(`Perfil cargado: "${nombre}"`);
+    }
+
+    function guardarPerfil() {
+        const inputNombre = document.getElementById('nombreNuevoPerfil');
+        let nombre = inputNombre.value.trim();
+        if (!nombre) nombre = document.getElementById('selectPerfil').value;
+        if (!nombre) return;
+
+        perfilesGuardados[nombre] = {
+            soporteW: config.soporteW,
+            soporteH: config.soporteH,
+            margen: config.margen,
+            hojaW: config.hojaW,
+            hojaH: config.hojaH,
+            hojaX: config.hojaX,
+            hojaY: config.hojaY,
+            polea: config.polea
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(perfilesGuardados));
+        actualizarSelectPerfiles(nombre);
+        inputNombre.value = "";
+        log(`💾 Perfil guardado: "${nombre}"`);
+    }
+
+    function eliminarPerfil() {
+        const claves = Object.keys(perfilesGuardados);
+        if (claves.length <= 1) {
+            alert("Debe existir al menos un perfil guardado.");
+            return;
+        }
+        const nombre = document.getElementById('selectPerfil').value;
+        if (confirm(`¿Eliminar el perfil "${nombre}"?`)) {
+            delete perfilesGuardados[nombre];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(perfilesGuardados));
+            actualizarSelectPerfiles();
+            cargarPerfilSeleccionado();
+            log(`🗑 Perfil eliminado: "${nombre}"`);
+        }
+    }
+
+    // ==========================================
+    // NAVEGACIÓN Y LOGS
+    // ==========================================
+    function cambiarTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function log(msg) {
+        const c = document.getElementById('consola');
+        c.innerHTML += `<div>> ${msg}</div>`;
+        c.scrollTop = c.scrollHeight;
+    }
+
+    // ==========================================
+    // SERIAL ARDUINO
+    // ==========================================
+    async function conectarSerial() {
+        if (!("serial" in navigator)) {
+            alert("Tu navegador no soporta Web Serial. Usa Google Chrome o Microsoft Edge.");
+            return;
+        }
+        try {
+            port = await navigator.serial.requestPort();
+            await port.open({ baudRate: 9600 });
+            
+            const encoder = new TextEncoderStream();
+            encoder.readable.pipeTo(port.writable);
+            writer = encoder.writable.getWriter();
+
+            const decoder = new TextDecoderStream();
+            port.readable.pipeTo(decoder.writable);
+            reader = decoder.readable.getReader();
+
+            document.getElementById('serialBadge').textContent = "CONECTADO";
+            document.getElementById('serialBadge').classList.add('connected');
+            document.getElementById('btnConectar').textContent = "✔ Arduino Conectado";
+            log("Puerto serial abierto correctamente.");
+            leerSerial();
+        } catch (err) {
+            log("Error al conectar: " + err.message);
+        }
+    }
+
+    async function leerSerial() {
+        while (port && port.readable) {
+            try {
+                const { value, done } = await reader.read();
+                if (done) break;
+                if (value) {
+                    if (value.includes("OK")) {
+                        esperandoOK = false;
+                        motorOcupado = false;
+                    }
+                    log("ARD: " + value.trim());
+                }
+            } catch (e) {
+                break;
+            }
+        }
+    }
+
+    async function enviarComandoArduino(cmd) {
+        if (!writer) return;
+        await writer.write(cmd + "\n");
+    }
+
+    // ==========================================
+    // CINEMÁTICA Y ZONA SEGURA SOBRE EL PAPEL
+    // ==========================================
+    function calcularCuerdas(x, y) {
+        const l1 = Math.hypot(x, y);
+        const l2 = Math.hypot(config.soporteW - x, y);
+        return { l1, l2 };
+    }
+
+    function aplicarLimitesSeguridad(x, y, restringirAHoja = false) {
+        if (restringirAHoja) {
+            const minX = config.hojaX + config.margen;
+            const maxX = config.hojaX + config.hojaW - config.margen;
+            const minY = config.hojaY + config.margen;
+            const maxY = config.hojaY + config.hojaH - config.margen;
+            return {
+                x: Math.max(minX, Math.min(maxX, x)),
+                y: Math.max(minY, Math.min(maxY, y))
+            };
+        } else {
+            // Permite acercarse hasta 40 mm de la línea superior de los motores sin forzar torque infinito
+            return {
+                x: Math.max(25, Math.min(config.soporteW - 25, x)),
+                y: Math.max(40, Math.min(config.soporteH - 25, y))
+            };
+        }
+    }
+
+    async function moverGondolaA(nx, ny, enviarHardware = true, esManual = false) {
+        if (esManual && motorOcupado) {
+            log("⏳ Espera a que termine el movimiento actual...");
+            return;
+        }
+
+        const seguro = aplicarLimitesSeguridad(nx, ny, !esManual);
+        const cuerdasAnt = calcularCuerdas(gondola.x, gondola.y);
+        
+        gondola.x = seguro.x;
+        gondola.y = seguro.y;
+
+        const cuerdasNuevas = calcularCuerdas(gondola.x, gondola.y);
+        const velMotor = document.getElementById('velMotor').value;
+        
+        if (enviarHardware && writer) {
+            motorOcupado = true;
+            if (esManual) {
+                const dL = cuerdasNuevas.l1 - cuerdasAnt.l1;
+                const dR = cuerdasNuevas.l2 - cuerdasAnt.l2;
+                await enviarComandoArduino(`D L${dL.toFixed(1)} R${dR.toFixed(1)} P${config.polea}`);
+            } else {
+                await enviarComandoArduino(`G L${cuerdasNuevas.l1.toFixed(1)} R${cuerdasNuevas.l2.toFixed(1)} F${velMotor} P${config.polea}`);
+            }
+            setTimeout(() => { motorOcupado = false; }, 2500);
+        }
+        renderizarEscena();
+    }
+
+    // ==========================================
+    // CALIBRACIÓN Y MANUAL
+    // ==========================================
+    const pasosCalibracion = [
+        {
+            titulo: "Paso 1 de 5: Centro Superior (Home)",
+            desc: "Lleva la punta del lápiz al centro horizontal, unos 6-7 cm por debajo de la línea de los motores.",
+            objetivo: () => ({ x: config.soporteW / 2, y: 70 })
+        },
+        {
+            titulo: "Paso 2 de 5: Esquina Superior Izquierda Papel",
+            desc: "Verifica o ajusta la posición superior izquierda del área de dibujo en el papel.",
+            objetivo: () => ({ x: config.hojaX, y: config.hojaY })
+        },
+        {
+            titulo: "Paso 3 de 5: Esquina Superior Derecha Papel",
+            desc: "Comprueba que el lápiz llega sin tensión al borde derecho del papel.",
+            objetivo: () => ({ x: config.hojaX + config.hojaW, y: config.hojaY })
+        },
+        {
+            titulo: "Paso 4 de 5: Esquina Inferior Derecha Papel",
+            desc: "Verifica el límite inferior derecho de la zona de dibujo.",
+            objetivo: () => ({ x: config.hojaX + config.hojaW, y: config.hojaY + config.hojaH })
+        },
+        {
+            titulo: "Paso 5 de 5: Centro del Área de Dibujo",
+            desc: "Lleva el lápiz al centro exacto del papel. Desde aquí nacerá el trazo.",
+            objetivo: () => ({ x: config.hojaX + config.hojaW / 2, y: config.hojaY + config.hojaH / 2 })
+        }
+    ];
+
+    function actualizarUICalibracion() {
+        const p = pasosCalibracion[pasoCalibActual];
+        document.getElementById('calibTitulo').textContent = p.titulo;
+        document.getElementById('calibDesc').textContent = p.desc;
+        renderizarEscena();
+    }
+
+    function pasoCalibracion(dir) {
+        pasoCalibActual = Math.max(0, Math.min(pasosCalibracion.length - 1, pasoCalibActual + dir));
+        actualizarUICalibracion();
+    }
+
+    function confirmarPuntoCalib() {
+        const obj = pasosCalibracion[pasoCalibActual].objetivo();
+        gondola.x = obj.x;
+        gondola.y = obj.y;
+        const c = calcularCuerdas(gondola.x, gondola.y);
+        log(`Punto ${pasoCalibActual + 1} fijado en (${gondola.x}, ${gondola.y})`);
+        
+        if (writer) {
+            enviarComandoArduino(`S L${c.l1.toFixed(1)} R${c.l2.toFixed(1)} P${config.polea}`);
+        }
+
+        if (pasoCalibActual < pasosCalibracion.length - 1) {
+            pasoCalibActual++;
+            actualizarUICalibracion();
+        } else {
+            calibrado = true;
+            log("✅ Calibración completada.");
+            alert("Calibración finalizada. Pasa a la pestaña '3. Datos y Dibujo'.");
+        }
+        renderizarEscena();
+    }
+
+    function moverManual(dx, dy) {
+        const paso = parseFloat(document.getElementById('jogStep').value);
+        moverGondolaA(gondola.x + dx * paso, gondola.y + dy * paso, true, true);
+    }
+
+    function moverCuerda(lado, dir) {
+        if (motorOcupado) {
+            log("⏳ Espera a que termine el movimiento actual...");
+            return;
+        }
+        const paso = parseFloat(document.getElementById('jogStep').value) * dir;
+        if (writer) {
+            motorOcupado = true;
+            const cmd = lado === 'L' ? `D L${paso.toFixed(1)} R0 P${config.polea}` : `D L0 R${paso.toFixed(1)} P${config.polea}`;
+            enviarComandoArduino(cmd);
+            setTimeout(() => { motorOcupado = false; }, 2500);
+        }
+        log(`Motor ${lado}: ${dir > 0 ? 'Soltando' : 'Recogiendo'} ${Math.abs(paso)}mm`);
+    }
+
+    function irCentroHoja() {
+        moverGondolaA(config.hojaX + config.hojaW / 2, config.hojaY + config.hojaH / 2, true, true);
+    }
+
+    // ==========================================
+    // GEOMETRÍA SOPORTE Y PAPEL
+    // ==========================================
+    function actualizarGeometria() {
+        config.soporteW = parseFloat(document.getElementById('soporteAncho').value) || 600;
+        config.soporteH = parseFloat(document.getElementById('soporteAlto').value) || 800;
+        config.margen = parseFloat(document.getElementById('margenSeguridad').value) || 15;
+        config.hojaW = parseFloat(document.getElementById('hojaAncho').value) || 420;
+        config.hojaH = parseFloat(document.getElementById('hojaAlto').value) || 500;
+        config.hojaX = parseFloat(document.getElementById('hojaX').value) || 90;
+        config.hojaY = parseFloat(document.getElementById('hojaY').value) || 70;
+        config.polea = parseFloat(document.getElementById('diametroPolea').value) || 25;
+        document.getElementById('lblPolea').textContent = config.polea;
+
+        recalcularTrazo();
+        renderizarEscena();
+    }
+
+    function centrarHojaAuto() {
+        config.hojaX = Math.round((config.soporteW - config.hojaW) / 2);
+        document.getElementById('hojaX').value = config.hojaX;
+        actualizarGeometria();
+    }
+
+    // ==========================================
+    // LECTURA MULTI-DÍA Y GENERADOR DE FECHA DE UN SOLO TRAZO
+    // ==========================================
+    document.getElementById('csvFile').addEventListener('change', function(e) {
+        const archivo = e.target.files[0];
+        if (!archivo) return;
+        const lector = new FileReader();
+        lector.onload = function(ev) {
+            procesarArchivoMultiDia(ev.target.result);
+        };
+        lector.readAsText(archivo);
+    });
+
+    function procesarArchivoMultiDia(texto) {
+        const lineas = texto.trim().split('\n');
+        const sep = lineas[0].includes(';') ? ';' : ',';
+        const cabeceras = lineas[0].split(sep).map(c => c.trim().toLowerCase());
+
+        const idxFecha = cabeceras.findIndex(c => c.includes('fecha'));
+        const idxHumTierra = cabeceras.findIndex(c => c.includes('tierra'));
+        const idxTemp = cabeceras.findIndex(c => c.includes('temp'));
+        const idxBruto = cabeceras.findIndex(c => c.includes('bruto'));
+        const idxPresion = cabeceras.findIndex(c => c.includes('presion') || c.includes('presión'));
+
+        const tieneCabecera = isNaN(parseFloat(lineas[0].split(sep)[2]));
+        const inicio = tieneCabecera ? 1 : 0;
+
+        const mapaDias = new Map();
+        let totalLecturas = 0;
+
+        for (let i = inicio; i < lineas.length; i++) {
+            const cols = lineas[i].split(sep);
+            if (cols.length < 6) continue;
+
+            const fechaStr = (cols[idxFecha !== -1 ? idxFecha : 0] || "Día 1").trim();
+            const hTierra = parseFloat(cols[idxHumTierra !== -1 ? idxHumTierra : 2]);
+            const temp = parseFloat(cols[idxTemp !== -1 ? idxTemp : 4]);
+            const bruto = parseFloat(cols[idxBruto !== -1 ? idxBruto : 5]);
+            const presion = parseFloat(cols[idxPresion !== -1 ? idxPresion : 6]) || 1013;
+
+            if (!isNaN(hTierra) && !isNaN(temp) && !isNaN(bruto)) {
+                if (!mapaDias.has(fechaStr)) {
+                    mapaDias.set(fechaStr, []);
+                }
+                mapaDias.get(fechaStr).push({ hTierra, temp, bruto, presion });
+                totalLecturas++;
+            }
+        }
+
+        diasAgrupados = [];
+        mapaDias.forEach((lecturas, fecha) => {
+            diasAgrupados.push({ fecha, lecturas });
+        });
+
+        const selectDia = document.getElementById('selectDia');
+        selectDia.innerHTML = "";
+        diasAgrupados.forEach((d, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = `Día ${idx + 1}: ${d.fecha} (${d.lecturas.length} reg.)`;
+            selectDia.appendChild(opt);
+        });
+        selectDia.disabled = false;
+        indiceDiaActual = 0;
+
+        document.getElementById('infoArchivo').textContent = `✔ ${diasAgrupados.length} día(s) detectado(s) (${totalLecturas} lecturas).`;
+        document.getElementById('btnSimular').disabled = false;
+        document.getElementById('btnDibujarReal').disabled = false;
+        recalcularTrazo();
+    }
+
+    function seleccionarDiaManual() {
+        indiceDiaActual = parseInt(document.getElementById('selectDia').value) || 0;
+        recalcularTrazo();
+    }
+
+    // Fuente vectorial continua (un solo trazo sin levantar el lápiz) para números y separadores
+    const glifosContinuos = {
+        '0': [[0,0], [1,0], [1,1], [0,1], [0,0], [1,1]],
+        '1': [[0.2,0.2], [0.5,0], [0.5,1], [0.2,1], [0.8,1]],
+        '2': [[0,0.2], [0.2,0], [0.8,0], [1,0.2], [1,0.45], [0,1], [1,1]],
+        '3': [[0,0], [1,0], [0.5,0.45], [1,0.55], [1,0.85], [0.8,1], [0.2,1], [0,0.85]],
+        '4': [[0.8,1], [0.8,0], [0,0.65], [1,0.65]],
+        '5': [[1,0], [0,0], [0,0.45], [0.8,0.45], [1,0.6], [1,0.85], [0.8,1], [0,1]],
+        '6': [[0.9,0], [0.2,0], [0,0.3], [0,0.85], [0.2,1], [0.8,1], [1,0.8], [1,0.55], [0,0.55]],
+        '7': [[0,0], [1,0], [0.4,1]],
+        '8': [[0.2,0.5], [0,0.3], [0,0.15], [0.2,0], [0.8,0], [1,0.15], [1,0.3], [0.8,0.5], [0.2,0.5], [0,0.7], [0,0.85], [0.2,1], [0.8,1], [1,0.85], [1,0.7], [0.8,0.5]],
+        '9': [[1,0.45], [0.2,0.45], [0,0.3], [0,0.15], [0.2,0], [0.8,0], [1,0.15], [1,0.85], [0.8,1], [0.2,1]],
+        '-': [[0.1,0.5], [0.9,0.5]],
+        '/': [[0.1,1], [0.9,0]],
+        '.': [[0.4,0.9], [0.6,0.9], [0.6,1], [0.4,1], [0.4,0.9]]
+    };
+
+    function generarTrazoFecha(textoFecha, xInicio, yInicio) {
+        const anchoCar = 7;   // Ancho de cada dígito en mm
+        const altoCar = 12;   // Alto de cada dígito en mm
+        const espacio = 3.5;  // Separación entre dígitos
+        const pts = [];
+
+        let cursorX = xInicio;
+        // Línea base guía continua que une los caracteres por abajo
+        pts.push({ x: cursorX, y: yInicio + altoCar + 2 });
+
+        for (let ch of textoFecha) {
+            const glifo = glifosContinuos[ch];
+            if (glifo) {
+                // Entra al carácter desde su base
+                pts.push({ x: cursorX + glifo[0][0] * anchoCar, y: yInicio + altoCar + 2 });
+                for (let [gx, gy] of glifo) {
+                    pts.push({
+                        x: cursorX + gx * anchoCar,
+                        y: yInicio + gy * altoCar
+                    });
+                }
+                // Baja de nuevo a la línea base para enlazar con el siguiente dígito sin levantar el lápiz
+                const ult = glifo[glifo.length - 1];
+                pts.push({ x: cursorX + ult[0] * anchoCar, y: yInicio + altoCar + 2 });
+            }
+            cursorX += anchoCar + espacio;
+        }
+        return pts;
+    }
+
+    function actualizarSliders() {
+        document.getElementById('lblPasoMin').textContent = document.getElementById('pasoMin').value;
+        document.getElementById('lblPasoMax').textContent = document.getElementById('pasoMax').value;
+        document.getElementById('lblTemp').textContent = document.getElementById('giroTemp').value;
+        document.getElementById('lblBruto').textContent = document.getElementById('ruidoBruto').value;
+        document.getElementById('lblGrav').textContent = document.getElementById('gravedad').value;
+        recalcularTrazo();
+    }
+
+    function actualizarEtiquetaEscala() {
+        const val = document.getElementById('escalaTiempo').value;
+        document.getElementById('lblEscalaTiempo').textContent = val == 1 ? "1x (Real)" : `${val}x (Rápido)`;
+    }
+
+    function normalizar(arr) {
+        const min = Math.min(...arr);
+        const max = Math.max(...arr);
+        const rango = (max - min) || 1;
+        return arr.map(v => (v - min) / rango);
+    }
+
+    function simplificarLineal(puntos, toleranciaMM) {
+        if (toleranciaMM <= 0 || puntos.length <= 2) return puntos;
+        let maxDist = 0, idxMax = 0;
+        const inicio = puntos[0], fin = puntos[puntos.length - 1];
+
+        for (let i = 1; i < puntos.length - 1; i++) {
+            const d = distanciaPuntoSegmento(puntos[i], inicio, fin);
+            if (d > maxDist) { maxDist = d; idxMax = i; }
+        }
+
+        if (maxDist > toleranciaMM) {
+            const izq = simplificarLineal(puntos.slice(0, idxMax + 1), toleranciaMM);
+            const der = simplificarLineal(puntos.slice(idxMax), toleranciaMM);
+            return izq.slice(0, -1).concat(der);
+        } else {
+            return [inicio, fin];
+        }
+    }
+
+    function distanciaPuntoSegmento(p, v, w) {
+        const l2 = Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
+        if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+        let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+    }
+
+    function recalcularTrazo() {
+        if (diasAgrupados.length === 0) return;
+
+        const diaObj = diasAgrupados[indiceDiaActual];
+        const datosDia = diaObj.lecturas;
+        document.getElementById('statDia').textContent = `${diaObj.fecha} (${indiceDiaActual + 1}/${diasAgrupados.length})`;
+
+        const salto = parseInt(document.getElementById('saltoLecturas').value);
+        const toleranciaLineal = parseFloat(document.getElementById('simplificacionLineal').value);
+        const pasoMin = parseFloat(document.getElementById('pasoMin').value);
+        const pasoMax = parseFloat(document.getElementById('pasoMax').value);
+        const fGiroTemp = parseFloat(document.getElementById('giroTemp').value);
+        const fRuido = parseFloat(document.getElementById('ruidoBruto').value);
+        const fGravedad = parseFloat(document.getElementById('gravedad').value);
+        const velMotor = parseFloat(document.getElementById('velMotor').value) || 12;
+
+        const subDatos = [];
+        for (let i = 0; i < datosDia.length; i += salto) {
+            subDatos.push(datosDia[i]);
+        }
+
+        const nHumTierra = normalizar(subDatos.map(d => d.hTierra));
+        const nTemp = normalizar(subDatos.map(d => d.temp));
+        const nBruto = normalizar(subDatos.map(d => d.bruto));
+        const nPresion = normalizar(subDatos.map(d => d.presion));
+
+        const escribirFecha = document.getElementById('chkEscribirFecha').checked;
+        const reservaInferiorFecha = escribirFecha ? 24 : 0; // Reserva 24 mm abajo para escribir la fecha
+
+        const minX = config.hojaX + config.margen;
+        const maxX = config.hojaX + config.hojaW - config.margen;
+        const minY = config.hojaY + config.margen;
+        const maxY = config.hojaY + config.hojaH - config.margen - reservaInferiorFecha;
+
+        const centroHojaX = (minX + maxX) / 2;
+        const centroHojaY = (minY + maxY) / 2;
+        const radioMaxHoja = Math.max(10, Math.min(maxX - minX, maxY - minY) / 2);
+
+        let x = centroHojaX;
+        let y = centroHojaY;
+        let angulo = 0;
+
+        let puntosBrutos = [{ x, y }];
+
+        for (let i = 0; i < subDatos.length; i++) {
+            const paso = pasoMin + nHumTierra[i] * (pasoMax - pasoMin);
+            const giroTemp = (nTemp[i] - 0.5) * fGiroTemp;
+            const ruidoCrudo = (nBruto[i] - 0.5) * fRuido;
+            const deriva = (i / subDatos.length) * 0.05;
+
+            angulo += giroTemp + ruidoCrudo + deriva;
+
+            let nx = x + Math.cos(angulo) * paso;
+            let ny = y + Math.sin(angulo) * paso;
+
+            const limiteDinamico = radioMaxHoja * (0.65 + 0.35 * (1 - nPresion[i]));
+            const dx = centroHojaX - nx;
+            const dy = centroHojaY - ny;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > limiteDinamico) {
+                const retorno = (dist - limiteDinamico) * fGravedad;
+                const angCentro = Math.atan2(dy, dx);
+                nx += Math.cos(angCentro) * retorno;
+                ny += Math.sin(angCentro) * retorno;
+                angulo = angulo * 0.85 + angCentro * 0.15;
+            }
+
+            nx = Math.max(minX, Math.min(maxX, nx));
+            ny = Math.max(minY, Math.min(maxY, ny));
+
+            x = nx;
+            y = ny;
+            puntosBrutos.push({ x, y });
+        }
+
+        puntosTrazo = simplificarLineal(puntosBrutos, toleranciaLineal);
+
+        // Si está activo "Escribir fecha", añade el trazo continuo de la fecha al final del dibujo
+        if (escribirFecha) {
+            const ptsFecha = generarTrazoFecha(diaObj.fecha, minX, maxY + 6);
+            puntosTrazo = puntosTrazo.concat(ptsFecha);
+        }
+
+        let distanciaTotalMM = 0;
+        for (let i = 1; i < puntosTrazo.length; i++) {
+            distanciaTotalMM += Math.hypot(puntosTrazo[i].x - puntosTrazo[i - 1].x, puntosTrazo[i].y - puntosTrazo[i - 1].y);
+        }
+
+        const segsMovimiento = distanciaTotalMM / velMotor;
+        const segsComunicacion = puntosTrazo.length * 0.08;
+        const mins = Math.max(1, Math.round((segsMovimiento + segsComunicacion) / 60));
+        document.getElementById('tiempoEstimado').textContent = `Líneas: ${puntosTrazo.length - 1} | Recorrido: ${(distanciaTotalMM/1000).toFixed(2)} m | Est: ~${mins} min`;
+
+        indiceEjecucion = puntosTrazo.length;
+        progresoSegmento = 0;
+        renderizarEscena();
+    }
+
+    // ==========================================
+    // SIMULACIÓN Y EJECUCIÓN AUTOMÁTICA MULTI-DÍA
+    // ==========================================
+    function toggleSimulacion() {
+        if (simulando) {
+            simulando = false;
+            document.getElementById('btnSimular').textContent = "▶ Simular Día";
+            cancelAnimationFrame(animFrameId);
+        } else {
+            simulando = true;
+            dibujandoReal = false;
+            if (indiceEjecucion >= puntosTrazo.length) {
+                indiceEjecucion = 1;
+                progresoSegmento = 0;
+            }
+            ultimoTiempoFrame = performance.now();
+            document.getElementById('btnSimular').textContent = "⏸ Pausar";
+            animFrameId = requestAnimationFrame(animarSimulacion);
+        }
+    }
+
+    function animarSimulacion(tiempoActual) {
+        if (!simulando) return;
+
+        const dt = (tiempoActual - ultimoTiempoFrame) / 1000;
+        ultimoTiempoFrame = tiempoActual;
+
+        const velMotor = parseFloat(document.getElementById('velMotor').value) || 12;
+        const escalaTiempo = parseFloat(document.getElementById('escalaTiempo').value) || 1;
+        
+        let mmPorRecorrer = velMotor * escalaTiempo * dt;
+
+        while (mmPorRecorrer > 0 && indiceEjecucion < puntosTrazo.length) {
+            const p0 = puntosTrazo[indiceEjecucion - 1];
+            const p1 = puntosTrazo[indiceEjecucion];
+            const distSegmento = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+
+            if (distSegmento < 0.001) {
+                indiceEjecucion++;
+                progresoSegmento = 0;
+                continue;
+            }
+
+            const mmRestantesEnSegmento = distSegmento * (1 - progresoSegmento);
+
+            if (mmPorRecorrer >= mmRestantesEnSegmento) {
+                mmPorRecorrer -= mmRestantesEnSegmento;
+                indiceEjecucion++;
+                progresoSegmento = 0;
+            } else {
+                progresoSegmento += mmPorRecorrer / distSegmento;
+                mmPorRecorrer = 0;
+            }
+        }
+
+        if (indiceEjecucion < puntosTrazo.length) {
+            const p0 = puntosTrazo[indiceEjecucion - 1];
+            const p1 = puntosTrazo[indiceEjecucion];
+            gondola.x = p0.x + (p1.x - p0.x) * progresoSegmento;
+            gondola.y = p0.y + (p1.y - p0.y) * progresoSegmento;
+            renderizarEscena();
+            animFrameId = requestAnimationFrame(animarSimulacion);
+        } else {
+            const ultimo = puntosTrazo[puntosTrazo.length - 1];
+            gondola.x = ultimo.x;
+            gondola.y = ultimo.y;
+            progresoSegmento = 0;
+            simulando = false;
+            document.getElementById('btnSimular').textContent = "▶ Simular Día";
+            renderizarEscena();
+        }
+    }
+
+    function saltarEspera() {
+        saltandoPausa = true;
+    }
+
+    async function iniciarSerieMultiDia() {
+        if (!writer) {
+            alert("Primero conecta el Arduino en la pestaña '1. Calibrar'.");
+            return;
+        }
+        if (diasAgrupados.length === 0) return;
+
+        simulando = false;
+        dibujandoReal = true;
+        document.getElementById('btnDetener').style.display = "block";
+
+        // Recorre secuencialmente desde el día seleccionado hasta el último día del archivo
+        for (let d = indiceDiaActual; d < diasAgrupados.length; d++) {
+            if (!dibujandoReal) break;
+
+            indiceDiaActual = d;
+            document.getElementById('selectDia').value = d;
+            recalcularTrazo();
+
+            log(`▶ Iniciando Día ${d + 1}/${diasAgrupados.length}: ${diasAgrupados[d].fecha}`);
+
+            // Sincroniza punto inicial (centro de la hoja) antes de empezar el día
+            const inicio = puntosTrazo[0];
+            const cIni = calcularCuerdas(inicio.x, inicio.y);
+            await enviarComandoArduino(`S L${cIni.l1.toFixed(1)} R${cIni.l2.toFixed(1)} P${config.polea}`);
+            await new Promise(r => setTimeout(r, 150));
+
+            indiceEjecucion = 1;
+            progresoSegmento = 0;
+
+            for (let i = 0; i < puntosTrazo.length; i++) {
+                if (!dibujandoReal) break;
+
+                const pt = puntosTrazo[i];
+                indiceEjecucion = i + 1;
+                esperandoOK = true;
+                await moverGondolaA(pt.x, pt.y, true, false);
+
+                let espera = 0;
+                while (esperandoOK && dibujandoReal && espera < 600) {
+                    await new Promise(r => setTimeout(r, 10));
+                    espera++;
+                }
+            }
+
+            if (!dibujandoReal) break;
+            log(`✔ Día ${diasAgrupados[d].fecha} completado.`);
+
+            // Si quedan más días por dibujar, espera el tiempo configurado para correr el rollo de papel
+            if (d < diasAgrupados.length - 1) {
+                const segsEspera = parseInt(document.getElementById('esperaEntreDias').value) || 60;
+                const banner = document.getElementById('bannerEspera');
+                const txtEspera = document.getElementById('txtEspera');
+                banner.style.display = "flex";
+                saltandoPausa = false;
+
+                // Lleva el lápiz al centro para que quede listo al bajar el rollo
+                const cx = config.hojaX + config.hojaW / 2;
+                const cy = config.hojaY + config.hojaH / 2;
+                await moverGondolaA(cx, cy, true, false);
+
+                for (let s = segsEspera; s > 0; s--) {
+                    if (!dibujandoReal || saltandoPausa) break;
+                    txtEspera.textContent = `⏸ Corre el rollo de papel. Siguiente día (${diasAgrupados[d + 1].fecha}) en: ${s}s`;
+                    await new Promise(r => setTimeout(r, 1000));
+                }
+                banner.style.display = "none";
+            }
+        }
+
+        dibujandoReal = false;
+        motorOcupado = false;
+        document.getElementById('btnDetener').style.display = "none";
+        document.getElementById('bannerEspera').style.display = "none";
+        log("🏁 Serie de días finalizada.");
+    }
+
+    function detenerTodo() {
+        simulando = false;
+        dibujandoReal = false;
+        motorOcupado = false;
+        cancelAnimationFrame(animFrameId);
+        document.getElementById('btnDetener').style.display = "none";
+        document.getElementById('bannerEspera').style.display = "none";
+        document.getElementById('btnSimular').textContent = "▶ Simular Día";
+        if (writer) enviarComandoArduino("STOP");
+        log("⏹ Proceso detenido por el usuario.");
+    }
+
+    // ==========================================
+    // RENDERIZADO VISUAL (CANVAS)
+    // ==========================================
+    function renderizarEscena() {
+        const pad = 40;
+        const escalaX = (canvas.width - pad * 2) / config.soporteW;
+        const escalaY = (canvas.height - pad * 2) / config.soporteH;
+        const esc = Math.min(escalaX, escalaY);
+
+        const offX = (canvas.width - config.soporteW * esc) / 2;
+        const offY = (canvas.height - config.soporteH * esc) / 2;
+
+        const toPxX = (mm) => offX + mm * esc;
+        const toPxY = (mm) => offY + mm * esc;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. Tablero
+        ctx.fillStyle = "#2d2d34";
+        ctx.fillRect(toPxX(0), toPxY(0), config.soporteW * esc, config.soporteH * esc);
+        ctx.strokeStyle = "#555";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(toPxX(0), toPxY(0), config.soporteW * esc, config.soporteH * esc);
+
+        // 2. Papel del rollo
+        ctx.fillStyle = "#faf9f6";
+        ctx.shadowColor = "rgba(0,0,0,0.4)";
+        ctx.shadowBlur = 10;
+        ctx.fillRect(toPxX(config.hojaX), toPxY(config.hojaY), config.hojaW * esc, config.hojaH * esc);
+        ctx.shadowBlur = 0;
+
+        // 3. Zona de Seguridad DENTRO del papel
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.75)";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(
+            toPxX(config.hojaX + config.margen),
+            toPxY(config.hojaY + config.margen),
+            Math.max(0, config.hojaW - config.margen * 2) * esc,
+            Math.max(0, config.hojaH - config.margen * 2) * esc
+        );
+        ctx.setLineDash([]);
+
+        // 4. Trazo del día + Fecha vectorial
+        if (puntosTrazo.length > 1 && indiceEjecucion >= 1) {
+            ctx.beginPath();
+            ctx.moveTo(toPxX(puntosTrazo[0].x), toPxY(puntosTrazo[0].y));
+            const limite = Math.min(indiceEjecucion, puntosTrazo.length);
+            for (let i = 1; i < limite; i++) {
+                ctx.lineTo(toPxX(puntosTrazo[i].x), toPxY(puntosTrazo[i].y));
+            }
+            if (progresoSegmento > 0 && indiceEjecucion < puntosTrazo.length) {
+                ctx.lineTo(toPxX(gondola.x), toPxY(gondola.y));
+            }
+            ctx.strokeStyle = "#18181b";
+            ctx.lineWidth = Math.max(0.7, 0.8 * esc);
+            ctx.stroke();
+        }
+
+        // 5. Punto Objetivo de Calibración
+        if (document.getElementById('tab-calib').classList.contains('active')) {
+            const obj = pasosCalibracion[pasoCalibActual].objetivo();
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(toPxX(obj.x), toPxY(obj.y), 8, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // 6. Motores Stepper
+        const mIzq = { x: toPxX(0), y: toPxY(0) };
+        const mDer = { x: toPxX(config.soporteW), y: toPxY(0) };
+
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(mIzq.x - 10, mIzq.y - 10, 20, 20);
+        ctx.fillRect(mDer.x - 10, mDer.y - 10, 20, 20);
+
+        // 7. Hilos de pescar
+        const gPx = { x: toPxX(gondola.x), y: toPxY(gondola.y) };
+        ctx.strokeStyle = "#93c5fd";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(mIzq.x, mIzq.y);
+        ctx.lineTo(gPx.x, gPx.y);
+        ctx.lineTo(mDer.x, mDer.y);
+        ctx.stroke();
+
+        // 8. Góndola y Lápiz
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(gPx.x, gPx.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 9. Barra de Estado
+        const c = calcularCuerdas(gondola.x, gondola.y);
+        document.getElementById('statPos').textContent = `X: ${gondola.x.toFixed(0)}, Y: ${gondola.y.toFixed(0)}`;
+        document.getElementById('statL1').textContent = c.l1.toFixed(0);
+        document.getElementById('statL2').textContent = c.l2.toFixed(0);
+        const pct = puntosTrazo.length ? Math.round(((indiceEjecucion + progresoSegmento) / puntosTrazo.length) * 100) : 0;
+        document.getElementById('statProg').textContent = `${Math.min(100, pct)}%`;
+    }
+
+    inicializarPerfiles();
+    cargarPerfilSeleccionado();
+    actualizarUICalibracion();
+</script>
+</body>
+</html>
