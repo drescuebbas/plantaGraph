@@ -285,6 +285,7 @@ Tras hacer pruebas descubrimos que era una mejor opción tomar los datos de los 
 | <img src="./imagenes/proceso/proceso4.png" width="500"> | <img src="./imagenes/proceso/procesoBonus.jpg" width="500"> | <img src="./imagenes/proceso/proceso6.jpg" width="500"> |
 | <img src="./imagenes/proceso/proceso7.jpg" width="500"> | <img src="./imagenes/proceso/proceso8.jpg" width="500"> | <img src="./imagenes/proceso/proceso9.jpg" width="500"> |
 | <img src="./imagenes/proceso/proceso10.jpg" width="500"> | <img src="./imagenes/proceso/proceso11.JPG" width="500"> | <img src="./imagenes/proceso/proceso12.jpg" width="500"> |
+
 ## Resultado
 
 Qué logramos y cómo responde al problema y al concepto.
@@ -296,11 +297,9 @@ Qué logramos y cómo responde al problema y al concepto.
 
 ## Conclusiones
 
-conclusiones...
-
 ### Distancia entre premisa y resultado
 
-En qué se parece y en qué se aleja el resultado de lo que planteamos al inicio.
+Logramos que la planta sea capaz de crear algo en un lenguaje que podemos comprender, pero de una manera diferente a como lo habíamos planteado en un inicio, nuestra idea original era crear una especie de ilustración gráfica o visual mediante algún dato que la planta entregará en tiempo real, nuestro resultado cumple con esos requisitos pero desde un camino diferente, utilizamos los datos para que se cree un dibujo que se hace mediante el sistema de polargraph y un tiralíneas, mientras que no funciona en tiempo real, los datos cargados al proyecto son recopilados mediante sensores que están junto a la planta durante días enteros.
 
 ### Cosas no conseguidas
 
@@ -312,7 +311,10 @@ El sensor de temperatura DS18B20 entregaba un dato muy similar a un sensor de hu
 
 ### Descubrimientos al trabajar
 
-Qué aprendimos y qué haríamos a continuación.
+Fuimos capaces de descubrir lo frágiles que son las plantas a cambios repentinos que no ocurren dentro de sus propios ciclos, durante este proyecto pudimos observar como nuestra planta fue expuesta a temperaturas de 30° grados durante los días más calurosos y resistió viajes de horas mediante transporte público, y durante este proceso logró mantenerse en estado de buena salud hasta el final del proyecto.
+
+Deja para pensar cómo incluso estos seres vivos que pasan demasiado tiempo fuera de nuestras mentes son capaces de experimentar, vivir y entender como un ser diferente, que la naturaleza tiende a tener un ritmo distinto al nuestro, por eso con este proyecto a futuro sería utilizado como un kit doméstico para conectar a los usuarios con este ritmo, ya que vivimos en una sociedad altamente controlada por la hiperconexión y por lo tanto la vida es muy rápida y no perdona el tiempo. 
+
 
 ## Uso de IA
 
