@@ -3,7 +3,7 @@ import time
 from datetime import datetime
 
 # --- CONFIGURACIÓN ---
-PUERTO = "/dev/cu.usbserial-0001"          # <-- Cambia esto por el puerto COM de tu ESP32
+PUERTO = "/dev/cu.usbserial-0001"          # <-- Cambia esto por el puerto de tu ESP32
 BAUDIOS = 115200
 ARCHIVO_SALIDA = "registro_datos.txt"
 
