@@ -292,7 +292,7 @@ Logramos crear un proyecto formando una interacción híbrida entre lo natural y
 |  |  |
 | :---- | :---- |
 | <img src="./imagenes/resultado/general.jpg" width="500"> | <img src="./imagenes/resultado/detalle.jpg" width="500"> |
-| <img src="./imagenes/resultado/uso.jpg" width="500"> | <img src="./imagenes/resultado/montaje.jpg" width="500"> |
+| <img src="./imagenes/resultado/uso.jpg" width="500"> | <img src="./imagenes/resultado/montaje.png" width="500"> |
 
 ## Conclusiones
 
