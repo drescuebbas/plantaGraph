@@ -51,9 +51,7 @@ Las plantas viven a un ritmo más lento y cíclico en comparación con los human
 
 ### Persona Usuaria Objetivo
 
-Quién lo usa y en qué situación.
-
-El proyecto está pensado para toda persona que-
+La sociedad actual que vive bajo la exigencia del sistema y la atención constante de la hiperconectividad
 
 ## Contexto y problema
 
